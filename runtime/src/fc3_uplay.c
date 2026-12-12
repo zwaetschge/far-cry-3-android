@@ -164,7 +164,10 @@ static void shim_UPLAY_SAVE_GetSavegames(void) {
         struct dirent *de;
         while ((de = readdir(d)) && count < 64) {
             unsigned sid = 0;
-            if (sscanf(de->d_name, "slot_%u.sav", &sid) == 1) {
+            /* A successful %u alone also matches slot_N.name. */
+            int end = 0;
+            if (sscanf(de->d_name, "slot_%u.sav%n", &sid, &end) == 1 &&
+                end > 0 && de->d_name[end] == 0) {
                 char p[1200]; snprintf(p, sizeof p, "%s/%s", root, de->d_name);
                 struct stat st;
                 if (stat(p, &st) == 0 && st.st_size > 0) {

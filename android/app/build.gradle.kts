@@ -9,15 +9,15 @@ android {
         applicationId = "ch.plum.fc3recomp"
         minSdk = 29
         targetSdk = 35
-        versionCode = 9
-        versionName = "0.1.8"
+        versionCode = 11
+        versionName = "0.1.9"
         ndk { abiFilters += "arm64-v8a" }
     }
     // libfc3recomp.so (runtime + Lazy JIT or lifted game code) is prebuilt locally with the
     // NDK; see port/RECOMP_STATUS.md.
     packaging {
         jniLibs {
-            useLegacyPackaging = true
+            useLegacyPackaging = false
             keepDebugSymbols += "**/libvulkan_turnip.so"
         }
     }
