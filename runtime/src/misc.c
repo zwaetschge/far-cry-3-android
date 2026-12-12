@@ -34,7 +34,7 @@ static const char *ac_language(void) { const char *l = getenv("AC_LANGUAGE"); re
 static const char *ac_language_code(void) {
     static const char *map[][2] = {
         { "English", "us" }, { "French", "fr" }, { "German", "de" },
-        { "Italian", "it" }, { "Spanish", "es" }, { "Russian", "ru" },
+        { "Italian", "it" }, { "Spanish", "es" }, { "Portuguese", "pt" }, { "Russian", "ru" },
         { "Polish", "pl" }, { "Czech", "cz" }, { "Japanese", "jp" },
         { "Korean", "kr" }, { "Portuguese", "br" }
     };

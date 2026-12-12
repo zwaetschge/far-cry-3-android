@@ -227,14 +227,13 @@ final class Launcher {
     static final String[] SETTING_KEYS = { "lang", "driver", "fps", "touch", "log" };
     static final int[] SETTING_LABELS = { R.string.set_lang, R.string.set_driver, R.string.set_fps, R.string.set_touch, R.string.set_log };
     static final String[] SETTING_VALS = {
-            "English|German|French|Italian|Spanish|Russian",
+            "English|German|French|Italian|Spanish|Russian|Portuguese",
             "auto|turnip|system|custom",
             "60|30",
             "auto|on|off",
             "0|1",
     };
-    static final int[] SETTING_VAL_LABELS = { 0, R.string.set_driver_vals, R.string.set_fps_vals, R.string.set_touch_vals, R.string.set_log_vals };
-    static final String[] LANG_NAMES = { "English", "Deutsch", "Français", "Italiano", "Español", "Русский" };
+    static final int[] SETTING_VAL_LABELS = { R.string.set_lang_vals, R.string.set_driver_vals, R.string.set_fps_vals, R.string.set_touch_vals, R.string.set_log_vals };
 
     static String get(SharedPreferences p, String key) {
         if (key.equals("lang") && !p.contains("lang")) return S.defaultLang();
@@ -261,7 +260,7 @@ final class Launcher {
             final String key = SETTING_KEYS[idx];
             final int labelRes = SETTING_LABELS[idx];
             final String[] vals = SETTING_VALS[idx].split("\\|");
-            final String[] labels = SETTING_VAL_LABELS[idx] == 0 ? LANG_NAMES : S.list(SETTING_VAL_LABELS[idx]);
+            final String[] labels = S.list(SETTING_VAL_LABELS[idx]);
             TextView b = (TextView) button("", false, null);
             Runnable refresh = () -> {
                 String cur = get(prefs, key);

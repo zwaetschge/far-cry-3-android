@@ -192,6 +192,7 @@ static const tm_locale_info *current_locale(void) {
         { "German",  0x0407u, "0407", "German (Germany)",        "DEU", "de", "DE", "Germany",        "DEU", "de-DE", "German",  1252 },
         { "French",  0x040Cu, "040C", "French (France)",         "FRA", "fr", "FR", "France",         "FRA", "fr-FR", "French",  1252 },
         { "Italian", 0x0410u, "0410", "Italian (Italy)",         "ITA", "it", "IT", "Italy",          "ITA", "it-IT", "Italian", 1252 },
+        { "Portuguese", 0x0416u, "0416", "Portuguese (Brazil)", "PTB", "pt", "BR", "Brazil", "BRA", "pt-BR", "Portuguese", 1252 },
         { "Spanish", 0x0C0Au, "0C0A", "Spanish (Spain)",         "ESN", "es", "ES", "Spain",          "ESP", "es-ES", "Spanish", 1252 },
         { "Polish",  0x0415u, "0415", "Polish (Poland)",         "PLK", "pl", "PL", "Poland",         "POL", "pl-PL", "Polish",  1250 },
         { "Czech",   0x0405u, "0405", "Czech (Czech Republic)",  "CSY", "cs", "CZ", "Czech Republic", "CZE", "cs-CZ", "Czech",   1250 },
