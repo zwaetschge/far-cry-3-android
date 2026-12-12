@@ -520,6 +520,7 @@ static void orbit_queue_cb(uint32_t listener, int nargs, uint32_t a0, uint32_t a
 }
 
 static void orbit_invoke_listener(uint32_t listener, int nargs, const uint32_t *a) {
+    if (!listener) return;
     uint32_t vt = rd32(listener);
     uint32_t fn = vt ? rd32(vt) : 0;
     if (!fn) return;
@@ -647,6 +648,9 @@ static void shim_OrbitClient_GetLoginDetails(void) {
     orbit_queue_cb(lst, 4, req, s_acc, s_usr_w, s_pwd, 0);
     RET(0, 2);
 }
+/* The campaign preview worker waits for completion without pumping Update.
+ * Deliver list/open/read on this thread, after releasing g_orbit_mu. Guest
+ * listeners can synchronously read and close the reader. */
 static void shim_OrbitClient_GetSavegameList(void) {
     uint32_t req = ARG(0), lst = ARG(1), prod = ARG(2);
     char dir[1060];
@@ -684,7 +688,7 @@ static void shim_OrbitClient_GetSavegameList(void) {
     uint32_t list_arr = g_orbit_list_arr;
     pthread_mutex_unlock(&g_orbit_mu);
     TM_INFO("orbit: GetSavegameList(req=%u, prod=%u, dir=%s) -> %u saves", req, prod, dir, count);
-    orbit_queue_cb(lst, 3, req, list_arr, count, 0, 0);
+    orbit_invoke_listener(lst, 3, (uint32_t[]){req, list_arr, count});
     RET(0, 3);
 }
 static void shim_OrbitClient_GetSavegameReader(void) {
@@ -693,7 +697,7 @@ static void shim_OrbitClient_GetSavegameReader(void) {
     FILE *f = fopen(p, "rb");
     if (!f) {
         TM_INFO("orbit: GetSavegameReader(req=%u, prod=%u, id=%u) -> not found (%s)", req, prod, id, p);
-        orbit_queue_cb(lst, 3, req, 1, 0, 0, 0);
+        orbit_invoke_listener(lst, 3, (uint32_t[]){req, 1, 0});
         RET(0, 4);
     }
     fseek(f, 0, SEEK_END); long sz = ftell(f); fseek(f, 0, SEEK_SET);
@@ -701,7 +705,7 @@ static void shim_OrbitClient_GetSavegameReader(void) {
     if (!buf || (sz > 0 && fread(buf, 1, (size_t)sz, f) != (size_t)sz)) {
         free(buf); fclose(f);
         TM_WARN("orbit: GetSavegameReader(req=%u, prod=%u, id=%u) -> read error (%s)", req, prod, id, p);
-        orbit_queue_cb(lst, 3, req, 1, 0, 0, 0);
+        orbit_invoke_listener(lst, 3, (uint32_t[]){req, 1, 0});
         RET(0, 4);
     }
     fclose(f);
@@ -720,12 +724,12 @@ static void shim_OrbitClient_GetSavegameReader(void) {
     if (slot < 0) {
         free(buf);
         TM_WARN("orbit: GetSavegameReader(req=%u, prod=%u, id=%u) -> reader table full", req, prod, id);
-        orbit_queue_cb(lst, 3, req, 1, 0, 0, 0);
+        orbit_invoke_listener(lst, 3, (uint32_t[]){req, 1, 0});
         RET(0, 4);
     }
     TM_INFO("orbit: GetSavegameReader(req=%u, prod=%u, id=%u) -> slot=%d obj=%08X (%ld bytes, %s)",
             req, prod, id, slot, obj, sz, p);
-    orbit_queue_cb(lst, 3, req, 0, obj, 0, 0);
+    orbit_invoke_listener(lst, 3, (uint32_t[]){req, 0, obj});
     RET(0, 4);
 }
 static void shim_OrbitClient_GetSavegameWriter(void) {
@@ -799,7 +803,7 @@ static void shim_SavegameReader_Read(void) {
     fc3_orbit_reader *r = orbit_reader_of(g_ecx);
     if (r) {
         rid = r->id; rsz = r->size;
-        if (off < r->size) {
+        if (buf && off < r->size) {
             size_t avail = r->size - off;
             n = (uint32_t)(len < avail ? len : avail);
             if (buf && n) memcpy(G2H(buf), r->data + off, n);
@@ -808,7 +812,7 @@ static void shim_SavegameReader_Read(void) {
     pthread_mutex_unlock(&g_orbit_mu);
     TM_INFO("orbit: SavegameReader::Read(this=%08X, req=%u, id=%u, off=%u, len=%u) -> %u/%zu",
             g_ecx, req, rid, off, len, n, rsz);
-    orbit_queue_cb(lst, 2, req, n, 0, 0, 0);
+    orbit_invoke_listener(lst, 2, (uint32_t[]){req, n});
     RET(0, 5);
 }
 static void shim_SavegameReader_Close(void) {
